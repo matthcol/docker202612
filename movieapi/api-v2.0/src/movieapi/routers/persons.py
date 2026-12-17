@@ -17,7 +17,7 @@ def create_person(person: schemas.PersonCreate, db: Session = Depends(get_db)):
 def list_persons(db: Session = Depends(get_db)):
     return crud.get_persons(db)
 
-@router.get("/person/{person_id}", response_model=schemas.PersonResponse)
+@router.get("/persons/{person_id}", response_model=schemas.PersonResponse)
 def get_person(person_id: int, db: Session = Depends(get_db)):
     movie = crud.get_person(db, person_id)
     if movie is None:
