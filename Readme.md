@@ -134,3 +134,48 @@ docker build -t pythonhello:1.0 .
 docker run --rm -it pythonhello:1.0 # execute new CMD
 
 docker run --rm -it pythonhello:1.0 bash
+```
+
+## Atelier movieapi
+```sh
+cd movieapi/api-v2.0
+docker build -t movieapi:1.0-RC .
+docker run -p 8081:8080 --name movieapi -e "DB_CREATE_TABLES=true" -d movieapi:1.0-RC
+docker exec -it movieapi bash
+```
+
+## base postgres avec tables + data
+
+```sh
+docker run \
+    --name pgdbmovie \
+    -e POSTGRES_DB=dbmovie \
+    -e POSTGRES_USER=umovie \
+    -e POSTGRES_PASSWORD=mysecretpassword \
+    -v ./sql-init:/docker-entrypoint-initdb.d \
+    -p 5998:5432 \
+    --name moviedb-pg \
+    -d postgres:19
+```
+
+```pwsh
+docker run `
+    --name pgdbmovie `
+    -e POSTGRES_DB=dbmovie `
+    -e POSTGRES_USER=umovie `
+    -e POSTGRES_PASSWORD=mysecretpassword `
+    -v ./sql-init:/docker-entrypoint-initdb.d `
+    -p 5998:5432 `
+    --name moviedb-pg `
+    -d postgres:19
+```
+
+```sh
+docker ps
+docker logs moviedb-pg
+docker stop moviedb-pg
+docker start moviedb-pg
+docker exec -it moviedb-pg bash 
+    psql -U umovie -d dbmovie
+docker inspect moviedb-pg  # ip: 172.17.0.2
+```

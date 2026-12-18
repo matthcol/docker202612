@@ -1,0 +1,9 @@
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_USER: umovie
+      POSTGRES_DB: dbmovie
+    volumes:
+      - ./sql-init:/docker-entrypoint-initdb.d

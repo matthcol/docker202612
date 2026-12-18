@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:${DB_TAG:-18}
+    hostname: ${DB_HOSTNAME:-db.private.local}
+    container_name: ${DB_CONTAINER_NAME:-dbmoviepg}
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      PGTZ: ${TZ:-Europe/Paris}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER:-umovie}
+      POSTGRES_DB: ${DB_NAME:-dbmovie}
+    volumes:
+      - ./sql-init:/docker-entrypoint-initdb.d
+      - datadb:/var/lib/postgresql
+    networks:
+      - network-stack
+
+  dbadmin:
+    image: dpage/pgadmin4:${DBADMIN_TAG:-9.20}
+    hostname: ${DBADMIN_HOSTNAME:-dbadmin.private.local}
+    container_name: ${DBADMIN_CONTAINER_NAME:-dbadminpg}
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      PGADMIN_DEFAULT_EMAIL: ${DBADMIN_EMAIL:-admin@example.org}
+      PGADMIN_DEFAULT_PASSWORD: ${DBADMIN_PASSWORD:-SuperNotSecret}
+    volumes:
+      - datadbadmin:/var/lib/pgadmin
+    ports:
+      - ${DBADMIN_PORT:-80}:80
+    networks:
+      - network-stack
+
+  api:
+    image: ${API_IMAGE:-movieapi}:${API_TAG:-4.0}
+    build:
+      context: api
+    hostname: ${API_HOSTNAME:-movieapi.private.local}
+    container_name: ${API_CONTAINER_NAME:-movieapipg}
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      DB_URL: postgresql+psycopg2://${DB_USER:-umovie}:${DB_PASSWORD}@db:5432/${DB_NAME:-dbmovie}
+      DB_CREATE_TABLES: false
+    ports:
+      - ${API_PORT:-8080}:8080
+    networks:
+      - network-stack
+
+volumes:
+  datadb:
+    name: ${DB_DATA_VOLUME:-datadb-movie-pg}
+  datadbadmin:
+    name: ${DBADMIN_DATA_VOLUME:-data-movie-pgadmin4}
+
+networks:
+  network-stack:
+    name: ${NETWORK_NAME:-movienetpg}
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: ${NETWORK_SUBNET:-172.30.0.0/24}
+          gateway: ${NETWORK_GATEWAY:-172.30.0.1}
+
+
+

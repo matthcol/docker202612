@@ -1,0 +1,31 @@
+services:
+
+  db:
+    image: postgres:19
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      PGTZ: ${TZ:-Europe/Paris}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER:-umovie}
+      POSTGRES_DB: ${DB_NAME:-dbmovie}
+    volumes:
+      - ./sql-init-pg:/docker-entrypoint-initdb.d
+      - datadb:/var/lib/postgresql
+
+  api:
+    environment:
+      DB_URL: postgresql+psycopg2://${DB_USER:-umovie}:${DB_PASSWORD}@db:5432/${DB_NAME:-dbmovie}
+
+  dbadmin:
+    image: dpage/pgadmin4:9.20
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      PGADMIN_DEFAULT_EMAIL: ${DBADMIN_EMAIL:-admin@example.org}
+      PGADMIN_DEFAULT_PASSWORD: ${DBADMIN_PASSWORD:-SuperNotSecret}
+    ports:
+      - ${DBADMIN_PORT:-80}:80
+    profiles:
+      - dbadmin
+
+volumes:
+  datadb:

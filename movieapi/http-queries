@@ -1,0 +1,10 @@
+GET http://localhost:8081/movies
+
+POST http://localhost:8081/movies/
+Content-Type: application/json
+
+{
+  "title": "Dune: Part Three",
+  "year": 2026,
+  "duration": 150
+}
