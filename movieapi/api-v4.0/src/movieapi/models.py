@@ -29,7 +29,7 @@ class Play(Base):
 
     movie_id = Column(Integer, ForeignKey("movie.id"), primary_key=True)
     actor_id = Column(Integer, ForeignKey("person.id"), primary_key=True)
-    role = Column(String(100), nullable=True)
+    role = Column("character", String(100), nullable=True)
 
     movie = relationship("Movie", back_populates="cast")
     actor = relationship("Person", back_populates="filmography")
