@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:${DB_TAG:-18}
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      PGTZ: ${TZ:-Europe/Paris}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER:-umovie}
+      POSTGRES_DB: ${DB_NAME:-dbmovie}
+
+
+  api:
+    image: ${API_IMAGE:-movieapi}:${API_TAG:-4.0}
+    build:
+      context: api
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      DB_URL: postgresql+psycopg2://${DB_USER:-umovie}:${DB_PASSWORD}@db:5432/${DB_NAME:-dbmovie}
+      DB_CREATE_TABLES: true
+    ports:
+      - ${API_PORT:-8080}:8080
+
